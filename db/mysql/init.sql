@@ -3,6 +3,9 @@
 --   mysql -u root -p -P 3307 -h 127.0.0.1 --default-character-set=utf8mb4 < db/mysql/init.sql
 -- Borrado LÓGICO: cada tabla tiene "eliminado" y "eliminado_en"; las filas nunca se borran.
 
+-- Indica que este archivo está en UTF-8 (sin esto los acentos se guardan mal: "GarcÃ­a").
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS biblioteca_multibase CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 USE biblioteca_multibase;
 
