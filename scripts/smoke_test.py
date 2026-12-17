@@ -12,14 +12,23 @@ BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:8000"
 fallos = 0
 
 
+def _cuerpo(raw):
+    try:
+        return json.loads(raw or b"null")
+    except ValueError:  # la respuesta no es JSON (p. ej. "Internal Server Error")
+        return {"_texto": raw.decode("utf-8", "replace")[:300]}
+
+
 def llamar(metodo, ruta, cuerpo=None):
     datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
     req = urllib.request.Request(BASE + ruta, data=datos, method=metodo, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
-            return r.status, json.loads(r.read() or b"null")
+            return r.status, _cuerpo(r.read())
     except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read() or b"null")
+        return e.code, _cuerpo(e.read())
+    except (urllib.error.URLError, ConnectionError) as e:
+        sys.exit(f"No se pudo conectar a {BASE}: {e}. ¿Está corriendo 'docker compose up'?")
 
 
 def check(nombre, obtenido, esperado):
@@ -30,7 +39,9 @@ def check(nombre, obtenido, esperado):
 
 
 st, salud = llamar("GET", "/health")
-check("GET /health", st, 200)
+print(f"GET /health -> {st} {salud}")
+if st != 200:
+    sys.exit("La API no está sana; revisa la ventana de 'docker compose up' (líneas api-1) y corrige antes de seguir.")
 
 _, a = llamar("POST", "/autores", {"nombre": "Autor de prueba"})
 _, l = llamar("POST", "/libros", {"titulo": "Libro de prueba", "id_autor": a["id_autor"]})
