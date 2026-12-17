@@ -53,3 +53,10 @@ def test_mongo_y_redis(client):
     assert rv.status_code == 201
     assert client.delete(f"/reservas/{rv.json()['id']}").status_code == 200
     assert client.get(f"/reservas/{rv.json()['id']}").status_code == 404
+
+
+def test_panel_y_info(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert "Biblioteca Multibase" in r.text
+    assert client.get("/info").json()["panel"] == "/"

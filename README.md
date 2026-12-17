@@ -12,6 +12,8 @@ Siete recursos en total. Todos ofrecen **GET, POST, PATCH y DELETE** y el borrad
 
 Integración entre bases: al crear una reseña (MongoDB) o una reserva (Redis) se valida en MySQL que el `id_libro` y el `id_socio` existan.
 
+Incluye un **panel web en español** (http://localhost:8000) para consultar, crear, editar y eliminar registros sin escribir JSON, además de la documentación técnica de la API en `/docs`.
+
 ---
 
 ## Requisitos
@@ -31,8 +33,8 @@ docker compose up --build
 
 Esto levanta MySQL (con `db/mysql/init.sql` ya cargado), MongoDB, Redis y la API.
 
-- API: http://localhost:8000 — Documentación interactiva (Swagger): http://localhost:8000/docs
-- MySQL queda publicado en el puerto **3308** del equipo (para no chocar con MySQL/XAMPP locales). Usuario `root`, contraseña `biblioteca123` (se cambia con la variable `MYSQL_PASSWORD`).
+- **Panel web:** http://localhost:8000 — Documentación de la API (Swagger): http://localhost:8000/docs
+- MySQL queda publicado en el puerto **3308** del equipo y MongoDB en el **27018** (para no chocar con instalaciones locales). Usuario de MySQL `root`, contraseña `biblioteca123` (se cambia con la variable `MYSQL_PASSWORD`).
 - Para detener: `Ctrl+C` y `docker compose down` (agrega `-v` para borrar los datos).
 
 ### Opción B — Instalación local
@@ -66,7 +68,8 @@ Esto levanta MySQL (con `db/mysql/init.sql` ya cargado), MongoDB, Redis y la API
 
 ## Probar el servicio
 
-1. **Swagger:** abrir http://localhost:8000/docs y usar *Try it out*.
+1. **Panel web:** abrir http://localhost:8000. Menú por motor de base de datos, formularios con listas desplegables, búsqueda, botón *Registrar devolución* en préstamos y casilla *Mostrar eliminados* para ver el borrado lógico.
+   **Swagger:** http://localhost:8000/docs (cada operación ya trae un ejemplo de datos; presiona *Execute*).
 2. **Estado de las bases:** `GET /health` (503 si alguna base no responde).
 3. **Prueba de humo** (con la API corriendo): `python scripts/smoke_test.py`
 4. **Pruebas automáticas:** `pytest` (la lógica se prueba con bases simuladas; las pruebas HTTP requieren `pip install -r requirements.txt`).
@@ -104,7 +107,8 @@ curl "localhost:8000/autores/3?incluir_eliminados=true"   # sigue existiendo, el
 
 ```
 app/
-  main.py            # FastAPI, /health, manejador de errores
+  main.py            # FastAPI, panel (/), /health, manejador de errores
+  static/index.html  # panel web en español (HTML + JavaScript)
   routers/           # fábrica de rutas + los 7 recursos
   schemas.py         # validación (Pydantic)
   services.py        # reglas de negocio y borrado lógico
@@ -123,7 +127,7 @@ Ver `docs/GUIA_GIT.md`: ramas por integrante, commits y Pull Requests para que e
 
 ## Solución de problemas
 
-- *Puerto 3308/8000/27017/6379 ocupado:* cambia el puerto publicado en `docker-compose.yml`.
+- *Puerto 3308/8000/27018/6379 ocupado:* cambia el puerto publicado en `docker-compose.yml`.
 - *La API no arranca la primera vez:* MySQL tarda en inicializar; Compose espera su healthcheck, solo reintenta con `docker compose up`.
 - *Cambié `init.sql` y no se refleja:* `docker compose down -v` y vuelve a levantar.
 - *Error `cryptography` al conectar a MySQL 8:* `pip install cryptography`.

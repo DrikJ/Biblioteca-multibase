@@ -20,18 +20,24 @@ CORREO = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
 
 class AutorCreate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"nombre": "Juan Rulfo", "nacionalidad": "Mexicana", "fecha_nacimiento": "1917-05-16"}]})
+
     nombre: str = Field(min_length=1, max_length=100)
     nacionalidad: Optional[str] = Field(default=None, max_length=50)
     fecha_nacimiento: Optional[date] = None
 
 
 class AutorUpdate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"nacionalidad": "Mexicana"}]})
+
     nombre: str = Field(default=None, min_length=1, max_length=100)
     nacionalidad: Optional[str] = Field(default=None, max_length=50)
     fecha_nacimiento: Optional[date] = None
 
 
 class LibroCreate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"titulo": "Pedro Páramo", "isbn": "9786071612335", "id_autor": 1, "anio": 1955, "precio": 199.0}]})
+
     titulo: str = Field(min_length=1, max_length=150)
     isbn: Optional[str] = Field(default=None, min_length=5, max_length=20)
     id_autor: int = Field(ge=1)
@@ -40,6 +46,8 @@ class LibroCreate(_Base):
 
 
 class LibroUpdate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"precio": 249.0}]})
+
     titulo: str = Field(default=None, min_length=1, max_length=150)
     isbn: Optional[str] = Field(default=None, min_length=5, max_length=20)
     id_autor: int = Field(default=None, ge=1)
@@ -48,6 +56,8 @@ class LibroUpdate(_Base):
 
 
 class SocioCreate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"nombre": "María López", "correo": "maria@example.com", "telefono": "3121112233", "fecha_alta": "2026-12-16"}]})
+
     nombre: str = Field(min_length=1, max_length=100)
     correo: Optional[str] = Field(default=None, pattern=CORREO, max_length=120)
     telefono: Optional[str] = Field(default=None, max_length=20)
@@ -55,6 +65,8 @@ class SocioCreate(_Base):
 
 
 class SocioUpdate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"telefono": "3129998877"}]})
+
     nombre: str = Field(default=None, min_length=1, max_length=100)
     correo: Optional[str] = Field(default=None, pattern=CORREO, max_length=120)
     telefono: Optional[str] = Field(default=None, max_length=20)
@@ -62,12 +74,16 @@ class SocioUpdate(_Base):
 
 
 class PrestamoCreate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"id_libro": 1, "id_socio": 1, "fecha_prestamo": "2026-12-16"}]})
+
     id_libro: int = Field(ge=1)
     id_socio: int = Field(ge=1)
     fecha_prestamo: Optional[date] = None
 
 
 class PrestamoUpdate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"fecha_devolucion": "2026-12-23"}]})
+
     fecha_prestamo: date = Field(default=None)
     fecha_devolucion: Optional[date] = None
 
@@ -76,6 +92,8 @@ class PrestamoUpdate(_Base):
 
 
 class ResenaCreate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"id_libro": 1, "id_socio": 1, "calificacion": 5, "comentario": "Una obra maestra.", "etiquetas": ["clásico", "novela"]}]})
+
     id_libro: int = Field(ge=1)
     id_socio: int = Field(ge=1)
     calificacion: int = Field(ge=1, le=5)
@@ -84,12 +102,16 @@ class ResenaCreate(_Base):
 
 
 class ResenaUpdate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"calificacion": 4, "comentario": "Muy bueno."}]})
+
     calificacion: int = Field(default=None, ge=1, le=5)
     comentario: Optional[str] = Field(default=None, max_length=500)
     etiquetas: List[str] = Field(default=None, max_length=10)
 
 
 class EventoCreate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"titulo": "Club de lectura", "descripcion": "Comentamos Pedro Páramo", "fecha": "2026-12-20", "cupo": 20, "lugar": "Sala 2"}]})
+
     titulo: str = Field(min_length=1, max_length=150)
     descripcion: Optional[str] = Field(default=None, max_length=500)
     fecha: date
@@ -98,6 +120,8 @@ class EventoCreate(_Base):
 
 
 class EventoUpdate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"cupo": 25}]})
+
     titulo: str = Field(default=None, min_length=1, max_length=150)
     descripcion: Optional[str] = Field(default=None, max_length=500)
     fecha: date = Field(default=None)
@@ -111,6 +135,8 @@ EstadoReserva = Literal["pendiente", "cumplida", "cancelada"]
 
 
 class ReservaCreate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"id_libro": 1, "id_socio": 2, "fecha_reserva": "2026-12-16"}]})
+
     id_libro: int = Field(ge=1)
     id_socio: int = Field(ge=1)
     estado: EstadoReserva = "pendiente"
@@ -118,4 +144,6 @@ class ReservaCreate(_Base):
 
 
 class ReservaUpdate(_Base):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"estado": "cumplida"}]})
+
     estado: EstadoReserva = Field(default=None)
